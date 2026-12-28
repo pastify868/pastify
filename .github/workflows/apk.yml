@@ -22,6 +22,8 @@ jobs:
           [ -n "$B64" ] || { echo "::error::KEYSTORE_BASE64 secret is missing"; exit 1; }
           [ -n "$KS_PASS" ] || { echo "::error::KEYSTORE_PASSWORD secret is missing"; exit 1; }
           printf %s "$B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/pastify.p12" || { echo "::error::KEYSTORE_BASE64 is incomplete or wrong"; exit 1; }
+          [ "$(sha256sum "$RUNNER_TEMP/pastify.p12" | cut -d' ' -f1)" = "eace849ce2aa51fb5a6cf60b49982e61e825f297738e01970d212f7e444dbed5" ] && echo "::notice::CHECK base64=OK" || echo "::notice::CHECK base64=WRONG"
+          [ "${#KS_PASS}" = 24 ] && echo "::notice::CHECK password_length=OK" || echo "::notice::CHECK password_length=WRONG"
           keytool -list -keystore "$RUNNER_TEMP/pastify.p12" -storepass:env KS_PASS -alias pastify || { echo "::error::Key and password do not match"; exit 1; }
       - run: npm install
       - run: npm run android:add
