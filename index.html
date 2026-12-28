@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1557c0">
+<title>Pastify — Explore the Past</title>
+<meta name="claude:search" content="Pastify is a history learning app for Indian and world history. Read topics, watch videos, take quizzes, browse a timeline and explore historical maps. Blue and white mobile-first design.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <a href="#home"><div class="brand">⌛ PASTIFY</div><div class="tag">Explore the Past. Discover the Truth.</div></a>
+  <div><button class="secondary" id="install" hidden>Install App</button> <a class="icon" href="#search" aria-label="Search">🔎</a> <a class="icon" href="#saved" aria-label="Saved">★</a></div>
+</header>
+<main><div id="app"></div><footer>PASTIFY • Explore the Past. Discover the Truth.</footer></main>
+<nav>
+  <a href="#home"><span>🏠</span>Home</a><a href="#videos"><span>▶️</span>Videos</a><a href="#history"><span>📚</span>History</a>
+  <a href="#quiz"><span>🏆</span>Quiz</a><a href="#maps"><span>🗺️</span>Maps</a><a href="#profile"><span>👤</span>Profile</a>
+</nav>
+<div id="modal" hidden role="dialog" aria-modal="true"><div class="sheet"><button class="secondary" data-act="close">✕ Close</button><div id="modalBody"></div></div></div>
+<div id="toast" role="status"></div>
+<script src="js/data.js"></script><script src="js/quiz-data.js"></script><script src="js/map.js"></script><script src="js/app.js"></script>
+</body>
+</html>
