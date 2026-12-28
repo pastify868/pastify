@@ -21,8 +21,22 @@ const tile = (href,i,t,s) => `<a class="card tile" href="#${href}"><span class="
 const videoCard = v => `<div class="card vcard"><button class="vthumb" data-act="play" data-v="${v.id}" aria-label="Play ${esc(v.title)}"><span>▶</span><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"></button><div class="item"><b class="grow">${esc(v.title)}</b>${bm("v:"+v.id)}</div>${S.videos.some(x=>x.id===v.id)?`<button class="link" data-act="delv" data-v="${v.id}">Remove</button>`:""}</div>`;
 
 /* ---------- videos ---------- */
-let apiVideos = [];
-const allVideos = () => { const m = new Map(); [...CONFIG.videos, ...S.videos, ...apiVideos].forEach(v => /^[\w-]{11}$/.test(v.id) && m.set(v.id, v)); return [...m.values()]; };
+let apiVideos = [], listVideos = [];
+try { listVideos = JSON.parse(localStorage.getItem("pastify-videos") || "[]"); } catch {}
+const LIST_URL = "https://raw.githubusercontent.com/pastify868/pastify/main/videos.json";
+/* Newest list from GitHub, else the copy packed inside the app. */
+async function loadList(){
+  for (const url of [LIST_URL, "./videos.json"]) {
+    try {
+      const r = await fetch(url, {cache:"no-store"}); if (!r.ok) continue;
+      const list = await r.json(); if (!Array.isArray(list) || !list.length) continue;
+      listVideos = list; try { localStorage.setItem("pastify-videos", JSON.stringify(list)); } catch {}
+      if (["home","videos","saved"].includes(route()[0])) render();
+      return;
+    } catch {}
+  }
+}
+const allVideos = () => { const m = new Map(); [...CONFIG.videos, ...S.videos, ...listVideos, ...apiVideos].forEach(v => /^[\w-]{11}$/.test(v.id) && m.set(v.id, v)); return [...m.values()]; };
 const channelUrl = () => S.channel || CONFIG.channelUrl;
 const channelId = () => (channelUrl().match(/channel\/(UC[\w-]{22})/) || [])[1];
 const videoId = s => (s.trim().match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/|^)([\w-]{11})(?:[?&#/]|$)/) || [])[1];
@@ -73,11 +87,11 @@ const pages = {
     return `<h1>Pastify Videos</h1><p class="small">Your history videos and Shorts, in one place.</p>
     ${ch?`<a class="btn" target="_blank" rel="noopener" href="${esc(ch)}">Open Pastify channel</a>`:""}
     ${id&&!inPreview?`<h2>Latest uploads</h2>${frame("https://www.youtube.com/embed/videoseries?list=UU"+id.slice(2))}`:""}
-    <details class="card" ${ch||list.length?"":"open"}><summary>Connect channel / add videos</summary>
+    <details class="card"><summary>Connect channel / add videos</summary>
       <form data-form="channel"><label>YouTube channel link or @handle<input name="url" value="${esc(S.channel)}" placeholder="https://www.youtube.com/@yourchannel"></label>
       <label>YouTube Data API key (optional, loads titles and thumbnails)<input name="key" type="password" autocomplete="off" value="${esc(S.apiKey)}"></label><button>Save channel</button></form>
       <form data-form="video"><label>Video or Shorts link<input name="url" required placeholder="https://youtu.be/…"></label><label>Title<input name="title" required></label><button>Add video</button></form>
-      <p class="small">Saved on this device only. To show videos to all users, add them to CONFIG in js/data.js.</p></details>
+      <p class="small">Channel videos load automatically every day. Anything you add here is saved on this device only.</p></details>
     <h2>All videos</h2>${list.length?`<div class="vgrid">${list.map(videoCard).join("")}</div>`:empty(videoQ?"No matching videos.":"No videos connected yet.")}
     <h2>Coming series</h2>${[["🎬","Ancient Civilizations","History series","indus"],["⚔️","Battle of Plassey","Indian history","plassey"]].map(([i,t,d,id])=>`<a class="card item" href="#topic-${id}"><span class="thumb">${i}</span><span><b>${t}</b><span class="small block">${d} • Read the story while the video is on the way</span></span></a>`).join("")}`;
   },
@@ -182,7 +196,7 @@ document.addEventListener("submit",e=>{ e.preventDefault(); const f=e.target, v=
   switch(f.dataset.form){
     case "search": searchQ=v("q"); go("search"); break;
     case "name": S.name=v("name")||"History explorer"; save(); toast("Name saved"); break;
-    case "channel": { const u=v("url")?cleanChannel(v("url")):""; if(v("url")&&!u) return toast("Enter a YouTube channel link."); S.channel=u; S.apiKey=v("key"); apiVideos=[]; save(); toast("Channel saved"); render(); loadChannel(); break; }
+    case "channel": { const u=v("url")?cleanChannel(v("url")):""; if(v("url")&&!u) return toast("Enter a YouTube channel link."); S.channel=u; S.apiKey=v("key"); apiVideos=[]; save(); toast("Channel saved"); render(); loadList(); loadChannel(); break; }
     case "video": { const id=videoId(v("url")); if(!id) return toast("That is not a YouTube video link."); S.videos=S.videos.filter(x=>x.id!==id).concat({id,title:v("title")}); save(); toast("Video added"); render(); break; }
   }});
 

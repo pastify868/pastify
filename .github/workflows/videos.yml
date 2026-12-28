@@ -1,0 +1,22 @@
+name: Update videos
+on:
+  schedule:
+    - cron: "30 1 * * *"   # 07:00 India time
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/videos.py, .github/workflows/videos.yml]
+permissions:
+  contents: write
+jobs:
+  videos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install yt-dlp
+      - run: python3 scripts/videos.py
+      - run: |
+          git add videos.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="pastify-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update video list"
+          git pull --rebase && git push

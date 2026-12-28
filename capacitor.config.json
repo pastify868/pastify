@@ -1,1 +1,1 @@
-{ "appId": "com.pastify.app", "appName": "Pastify", "webDir": "www" }
+{ "appId": "com.pastify.app", "appName": "Pastify", "webDir": "www", "android": { "adjustMarginsForEdgeToEdge": "force" } }
