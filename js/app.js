@@ -8,7 +8,7 @@ try { S = {...S, ...JSON.parse(localStorage.getItem(KEY) || "{}")}; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("This browser is not allowing saves."); } };
 const inPreview = /claude(usercontent|mcpcontent)?\./.test(location.hostname);
 const topicById = id => DATA.topics.find(t => t.id === id);
-const catById = id => DATA.cats.find(c => c.id === id);
+const catById = id => DATA.cats.find(c => c.id === id) || (id.startsWith("sub:") ? DATA.subjects.find(s => "sub:"+s.id === id) : undefined);
 function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t.h); t.h=setTimeout(()=>t.classList.remove("show"),2200); }
 
 /* ---------- reusable components ---------- */
@@ -97,7 +97,7 @@ const pages = {
   },
   history(){
     const l=DATA.topics.filter(t=>libCat==="all"||t.cat===libCat);
-    return `<h1>History Library</h1><p class="small">Choose a topic to start exploring.</p>${chips("cat",[["all","All"],...DATA.cats.map(c=>[c.id,c.icon+" "+c.name])],libCat)}<a class="btn secondary" href="#timeline">🕰️ View timeline</a><div class="list">${l.map(topicCard).join("")}</div>`;
+    return `<h1>Library</h1><p class="small">Choose a topic to start exploring.</p>${chips("cat",[["all","All"],...DATA.cats.filter(c=>!c.id.startsWith("c9")).map(c=>[c.id,c.icon+" "+c.name])],libCat)}<a class="btn secondary" href="#timeline">🕰️ View timeline</a><div class="list">${l.map(topicCard).join("")}</div>`;
   },
   topic(id){
     const t=topicById(id); if(!t) return empty("Topic not found.");
@@ -121,7 +121,7 @@ const pages = {
   },
   maps(){
     const sel=DATA.places.find(p=>p[0]===mapSel);
-    return `<h1>Historical Maps</h1>${chips("mtype",[["all","All places"],["site","Sites"],["capital","Capitals"],["battle","Battles"]],mapType)}
+    return `<h1>Historical Maps</h1>${chips("mtype",[["all","All places"],["site","Sites"],["geo","Geography"],["capital","Capitals"],["battle","Battles"]],mapType)}
     <label class="small">Empire overlay <select id="empire"><option value="none">None</option>${DATA.empires.map(e=>`<option value="${e[0]}" ${e[0]===mapEmpire?"selected":""}>${e[1]}</option>`).join("")}</select></label>
     <div class="chips">${Object.keys(MapView.VIEWS).map(v=>`<button class="chip" data-act="view" data-v="${v}">${v}</button>`).join("")}<button class="chip" data-act="zoom" data-v="0.7" aria-label="Zoom in">＋</button><button class="chip" data-act="zoom" data-v="1.4" aria-label="Zoom out">－</button></div>
     <div id="map"></div><div id="placeInfo">${placeInfo(sel)}</div><p class="small">Simplified learning map. Coastlines and empire areas are approximate, and historical borders changed over time.</p>
@@ -142,7 +142,7 @@ const pages = {
     const pct=Math.round(S.read.filter(topicById).length/DATA.topics.length*100), tot=S.scores.reduce((a,s)=>a+s.total,0), got=S.scores.reduce((a,s)=>a+s.score,0);
     return `<h1>Your Pastify</h1><div class="card center"><div class="art">👤</div><form data-form="name" class="search"><input name="name" value="${esc(S.name)}" maxlength="30" aria-label="Your name"><button>Save</button></form></div>
     <div class="grid stats">${[[pct+"%","Library progress"],[S.scores.length,"Quizzes taken"],[tot?Math.round(got/tot*100)+"%":"–","Accuracy"],[S.saved.length,"Saved items"]].map(([a,b])=>`<div class="card center"><h2>${a}</h2><span class="small">${b}</span></div>`).join("")}</div>
-    <h2>Progress by category</h2><div class="card">${DATA.cats.map(c=>{const a=DATA.topics.filter(t=>t.cat===c.id), r=a.filter(t=>S.read.includes(t.id)).length; return `<div class="small">${c.name}: ${r}/${a.length}</div><div class="bar"><i style="width:${r/a.length*100}%"></i></div>`}).join("")}</div>
+    <h2>Progress by category</h2><div class="card">${DATA.cats.filter(c=>!c.id.startsWith("c9")).map(c=>{const a=DATA.topics.filter(t=>t.cat===c.id), r=a.filter(t=>S.read.includes(t.id)).length; return `<div class="small">${c.name}: ${r}/${a.length}</div><div class="bar"><i style="width:${r/a.length*100}%"></i></div>`}).join("")}</div>
     <h2>Recent quiz scores</h2>${S.scores.length?S.scores.slice(-6).reverse().map(s=>`<div class="card item"><b class="grow">${catById(s.cat)?.name||"Mixed quiz"}</b><span class="small">${esc(s.date)}</span><span class="pill">${s.score}/${s.total}</span></div>`).join(""):empty("No quizzes yet.")}
     <h2>Saved content</h2><a class="btn" href="#saved">Open saved (${S.saved.length})</a> <button class="secondary" data-act="reset">Reset my progress</button>`;
   }
@@ -160,13 +160,14 @@ function drawMap(){ MapView.mount($("#map"),{places:shownPlaces(), empire:DATA.e
 /* ---------- router ---------- */
 function route(){ const h=location.hash.slice(1)||"home";
   if(h.startsWith("topic-")) return ["topic",h.slice(6)];
+  if(h.startsWith("subject-")) return ["subject",h.slice(8)];
   if(h.startsWith("search")) return ["search",""];
   return [pages[h]?h:"home"]; }
 let searchQ="";
 function render(){
   const [name,arg]=route();
   $("#app").innerHTML=`<section class="page">${pages[name](name==="search"?searchQ:arg)}</section>`;
-  const tab={topic:"history",timeline:"history",saved:"profile"}[name]||name;
+  const tab={topic:"subjects",timeline:"subjects",history:"subjects",subject:"subjects",news:"subjects",notes:"subjects",leaderboard:"quiz",help:"profile",saved:"profile"}[name]||name;
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+tab));
   if(name==="maps") drawMap();
 }
@@ -181,7 +182,7 @@ const acts = {
   view(v){MapView.view(v)}, zoom(v){MapView.zoom(+v)},
   place(v){ pickPlace(v); const p=DATA.places.find(x=>x[0]===v); MapView.focus(p[2],p[3]); $("#map").scrollIntoView({behavior:"smooth",block:"center"}); },
   showmap(v){ mapType="all"; mapEmpire="none"; mapSel=v; go("maps"); },
-  quizstart(cat){ quiz={cat,i:0,score:0,pick:null,qs:shuffle(DATA.quiz.filter(q=>cat==="all"||q[0]===cat)).slice(0,8).map(([,q,o,c,e])=>{const opts=shuffle(o);return {q,opts,c:opts.indexOf(o[c]),e}})}; go("quiz"); },
+  quizstart(cat){ quiz={cat,i:0,score:0,pick:null,qs:shuffle(DATA.quiz.filter(q=>cat==="all"||q[0]===cat||DATA.subjects.find(s=>"sub:"+s.id===cat)?.cats.includes(q[0]))).slice(0,8).map(([,q,o,c,e])=>{const opts=shuffle(o);return {q,opts,c:opts.indexOf(o[c]),e}})}; go("quiz"); },
   answer(v){ if(quiz.pick!==null)return; quiz.pick=+v; if(quiz.pick===quiz.qs[quiz.i].c)quiz.score++; render(); },
   next(){ quiz.i++; quiz.pick=null; if(quiz.i===quiz.qs.length){ S.scores.push({cat:quiz.cat,score:quiz.score,total:quiz.qs.length,date:new Date().toLocaleDateString("en-IN")}); S.scores=S.scores.slice(-50); save(); } render(); },
   quizexit(){quiz=null;render()},

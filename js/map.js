@@ -12,7 +12,7 @@ const MapView = (() => {
    /* South America */ [[-79,9],[-60,9],[-50,0],[-35,-6],[-39,-17],[-48,-26],[-58,-38],[-65,-42],[-68,-55],[-75,-50],[-70,-18],[-81,-5],[-78,2]],
    /* Greenland */ [[-55,60],[-42,60],[-20,70],[-20,80],[-40,83],[-65,80],[-55,70]]
   ];
-  const COL = {site:"#1557c0", battle:"#c23b4b", capital:"#d98a00"};
+  const COL = {site:"#1557c0", battle:"#c23b4b", capital:"#d98a00", geo:"#1f8a4c"};
   const VIEWS = {India:[62,38,40,33], Europe:[-12,58,55,30], "West Asia":[20,45,45,30], World:[-170,82,350,140]};
   const X = lon => lon, Y = lat => -lat;
   const path = pts => "M" + pts.map(p => X(p[0]) + " " + Y(p[1])).join("L") + "Z";

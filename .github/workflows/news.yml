@@ -1,0 +1,22 @@
+name: Update news
+on:
+  schedule:
+    - cron: "30 0,6,12 * * *"   # 06:00, 12:00, 18:00 India time
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/news.py, .github/workflows/news.yml]
+permissions:
+  contents: write
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo fetching
+      - run: python3 scripts/news.py
+      - run: |
+          git add news.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="pastify-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update news"
+          git pull --rebase && git push
