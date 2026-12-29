@@ -1,7 +1,7 @@
 /* Geography, Polity and Economics content, subject list, facts and subject links. */
 window.CONFIG.instagram = "https://www.instagram.com/pastify.x_/";   // https://www.instagram.com/yourpage
 window.CONFIG.helpEmail = "devjeetchaubey@gmail.com";   // doubts are sent here
-window.CONFIG.firebase = { apiKey: "", projectId: "" };  // leaderboard
+window.CONFIG.firebase = { apiKey: "AIzaSyCFVfz5R2xIEyywkuSVNWUGI8mP-AZpQFM", projectId: "pastify-68f72" };  // leaderboard
 
 DATA.subjects = [
  {id:"history",   name:"History",   icon:"🏛️", cats:["ancient","medieval","modern","world","civ"]},
