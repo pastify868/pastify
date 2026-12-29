@@ -1,6 +1,6 @@
 /* Geography, Polity and Economics content, subject list, facts and subject links. */
 window.CONFIG.instagram = "https://www.instagram.com/pastify.x_/";   // https://www.instagram.com/yourpage
-window.CONFIG.helpEmail = "";   // doubts are sent here
+window.CONFIG.helpEmail = "devjeetchaubey@gmail.com";   // doubts are sent here
 window.CONFIG.firebase = { apiKey: "", projectId: "" };  // leaderboard
 
 DATA.subjects = [
